@@ -79,6 +79,40 @@ describe('reading changes from git', () => {
     expect((await check({ repoRoot: root, scope: { base: 'main' }, env: {} })).violations).toEqual([]);
   });
 
+  it('checks the working tree: unstaged edits and new untracked files, but not ignored ones', async () => {
+    const { root, write } = await repo();
+    await write('.gitignore', 'build/\n');
+    await write('src/app.ts', 'export const a = 1;\ndebugger;\n');
+    await write('src/new.ts', 'const x = 1;\ndebugger;\n');
+    await write('build/out.js', 'debugger;\n');
+    const changes = await collectChanges({ repoRoot: root, scope: { working: true }, env: {} });
+    expect(changes.files.map((f) => [f.path, f.status]).sort()).toEqual([
+      ['.gitignore', 'added'],
+      ['src/app.ts', 'modified'],
+      ['src/new.ts', 'added'],
+    ]);
+    const report = await check({ repoRoot: root, scope: { working: true }, env: {} });
+    expect(report.violations.map((v) => [v.file, v.line])).toEqual([
+      ['src/app.ts', 2],
+      ['src/new.ts', 2],
+    ]);
+  });
+
+  it('checks staged files in a repo with no commits yet', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'rulewarden-fresh-'));
+    dirs.push(root);
+    await exec('git', ['init', '-q'], { cwd: root });
+    await writeFile(join(root, 'rulewarden.yaml'), starterConfig());
+    await writeFile(join(root, '.env'), 'X=1\n');
+    await exec('git', ['add', '.'], { cwd: root });
+    expect((await check({ repoRoot: root, scope: { staged: true }, env: {} })).violations.map((v) => v.rule)).toEqual(['no-env-files']);
+  });
+
+  it('refuses a ref that git could read as an option', async () => {
+    const { root } = await repo();
+    await expect(check({ repoRoot: root, scope: { base: '--output=/tmp/x' }, env: {} })).rejects.toThrow('Not a valid git ref');
+  });
+
   it('asks for rulewarden init when the repo has no rules file', async () => {
     const { root, git } = await repo();
     await git('rm', '-q', 'rulewarden.yaml');

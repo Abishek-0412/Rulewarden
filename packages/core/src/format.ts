@@ -1,4 +1,5 @@
-import type { Report, Violation } from '@rulewarden/core';
+import type { Report } from './run.js';
+import type { Violation } from './types.js';
 
 const ICON = { error: '✖', warning: '⚠' } as const;
 

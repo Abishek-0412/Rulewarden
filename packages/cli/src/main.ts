@@ -12,6 +12,7 @@ Usage: rulewarden <command>
 
   init                    Create rulewarden.yaml with the built-in rules on
   check [--staged]        Check staged changes (the default)
+  check --working         Check all uncommitted changes, new files included
   check --base <ref> [--head <ref>]
                           Check the commits from <ref> to HEAD (for CI)
         [--format text|json]

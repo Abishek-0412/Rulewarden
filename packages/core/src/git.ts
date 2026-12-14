@@ -1,20 +1,11 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { detectAgent } from './attribution.js';
 import { parseAddedLines, parseNameStatus } from './diff.js';
+import { git } from './exec.js';
+import { type Scope, resolveScope } from './scope.js';
 import type { ChangeSet, Commit } from './types.js';
+import { untrackedFiles } from './untracked.js';
 
-const exec = promisify(execFile);
-
-/** Runs git with an argument list (never a shell). */
-async function git(cwd: string, args: string[]): Promise<string> {
-  const { stdout } = await exec('git', ['-c', 'core.quotepath=false', ...args], { cwd, maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' });
-  return stdout;
-}
-
-const show = (cwd: string, spec: string) => git(cwd, ['show', spec]).catch(() => null);
-
-export type Scope = { staged: true } | { base: string; head?: string };
+export type { Scope } from './scope.js';
 
 export interface CollectOptions {
   repoRoot: string;
@@ -37,25 +28,23 @@ async function commitsIn(cwd: string, range: string): Promise<Commit[]> {
     });
 }
 
-/** Staged changes (for a pre-commit hook) or a commit range (for CI), with readers for each side. */
+/** The changes in scope, with readers for the files before and after. */
 export async function collectChanges({ repoRoot: cwd, scope, env }: CollectOptions): Promise<ChangeSet> {
-  const staged = 'staged' in scope;
-  const head = staged ? '' : (scope.head ?? 'HEAD');
-  const before = staged ? 'HEAD' : (await git(cwd, ['merge-base', scope.base, head])).trim();
-  const diffArgs = staged ? ['--cached'] : [`${before}`, head];
-  const [names, hunks, commits, branch] = await Promise.all([
-    git(cwd, ['diff', '--name-status', '-z', '-M', ...diffArgs]),
-    git(cwd, ['diff', '-U0', '--no-color', '--no-ext-diff', '--no-prefix', '-M', ...diffArgs]),
-    staged ? Promise.resolve([]) : commitsIn(cwd, `${before}..${head}`),
+  const sides = await resolveScope(cwd, scope);
+  const [names, hunks, commits, branch, untracked] = await Promise.all([
+    git(cwd, ['diff', '--name-status', '-z', '-M', ...sides.diff]),
+    git(cwd, ['diff', '-U0', '--no-color', '--no-ext-diff', '--no-prefix', '-M', ...sides.diff]),
+    sides.range ? commitsIn(cwd, sides.range) : Promise.resolve([]),
     git(cwd, ['rev-parse', '--abbrev-ref', 'HEAD']).catch(() => ''),
+    sides.untracked ? untrackedFiles(cwd, sides.read) : Promise.resolve([]),
   ]);
   const added = parseAddedLines(hunks);
   const agent = detectAgent({ commits, branch: branch.trim(), env });
   return {
-    files: parseNameStatus(names).map((f) => ({ ...f, added: added.get(f.path) ?? [] })),
+    files: [...parseNameStatus(names).map((f) => ({ ...f, added: added.get(f.path) ?? [] })), ...untracked],
     commits,
     ...(agent && { agent }),
-    read: (path) => show(cwd, `${head}:${path}`),
-    readBefore: (path) => show(cwd, `${before}:${path}`),
+    read: sides.read,
+    readBefore: sides.readBefore,
   };
 }

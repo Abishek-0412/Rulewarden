@@ -100,7 +100,7 @@ describe('rulewarden check', () => {
   it('refuses bad options', async () => {
     const { run } = await repo();
     expect((await run('check', '--format', 'xml')).err).toContain('--format must be text or json');
-    expect((await run('check', '--staged', '--base', 'main')).err).toContain('not both');
+    expect((await run('check', '--staged', '--base', 'main')).err).toContain('Use one of');
     expect((await run('check', '--nope')).code).toBe(EXIT.failed);
     expect((await run('nope')).code).toBe(EXIT.failed);
     expect(await run('--help')).toMatchObject({ code: EXIT.ok, out: expect.stringContaining('Usage: rulewarden') });

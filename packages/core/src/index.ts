@@ -6,6 +6,8 @@ import { type Report, runChecks } from './run.js';
 export { detectAgent } from './attribution.js';
 export { CHECKERS } from './checks/index.js';
 export { parseAddedLines, parseNameStatus } from './diff.js';
+export { formatJson, formatText } from './format.js';
+export { matcher } from './glob.js';
 export { type CollectOptions, type Scope, collectChanges } from './git.js';
 export { type Report, runChecks } from './run.js';
 export type { AddedLine, ChangeSet, Commit, FileChange, FileStatus, Violation } from './types.js';

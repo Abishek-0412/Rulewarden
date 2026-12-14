@@ -1,0 +1,46 @@
+{
+  "name": "@rulewarden/mcp",
+  "version": "0.1.0",
+  "description": "An MCP server that lets AI coding agents read the repo's Rulewarden rules and check their own changes.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abishek-0412/Rulewarden.git",
+    "directory": "packages/mcp"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "agents",
+    "rules",
+    "rulewarden"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "rulewarden-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@rulewarden/config": "0.1.0",
+    "@rulewarden/core": "0.1.0",
+    "zod": "4.6.7"
+  }
+}
