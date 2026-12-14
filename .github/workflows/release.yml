@@ -1,0 +1,39 @@
+name: Release
+
+# Publishes every package to npm when a v* tag is pushed, with provenance
+# (a public, signed record that the package was built from this repo).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:pack
+      - name: Tag matches the package versions
+        run: node scripts/check-versions.mjs "${GITHUB_REF_NAME#v}"
+      # Dependencies first, so each package can be installed as soon as it is published.
+      - run: |
+          for pkg in config core cli mcp; do
+            npm publish --workspace "packages/$pkg" --provenance --access public
+          done
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
