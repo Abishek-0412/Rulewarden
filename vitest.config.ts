@@ -9,6 +9,7 @@ export default defineConfig({
     alias: [
       { find: /^@rulewarden\/config\/node$/, replacement: src('./packages/config/src/node.ts') },
       { find: /^@rulewarden\/config$/, replacement: src('./packages/config/src/index.ts') },
+      { find: /^@rulewarden\/core$/, replacement: src('./packages/core/src/index.ts') },
     ],
   },
   test: { environment: 'node', include: ['packages/*/test/**/*.test.ts'] },

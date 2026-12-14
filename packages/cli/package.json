@@ -1,0 +1,48 @@
+{
+  "name": "rulewarden",
+  "version": "0.1.0",
+  "description": "Turns the rules you give AI coding agents into checks that run on every commit.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abishek-0412/Rulewarden.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "rules",
+    "agents.md",
+    "claude",
+    "cursor",
+    "copilot",
+    "codex",
+    "git-hooks",
+    "lint"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "rulewarden": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/main.d.ts",
+      "default": "./dist/main.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@rulewarden/config": "0.1.0",
+    "@rulewarden/core": "0.1.0"
+  }
+}
