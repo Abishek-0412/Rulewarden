@@ -130,17 +130,13 @@ describe('own rules', () => {
     expect(report.violations.map((v) => v.message)).toEqual(['src/b.ts changed but src/b.test.ts did not']);
   });
 
-  it('metric: counts lines of touched files; complexity waits for code analysis', async () => {
-    const config = withRules(
-      { id: 'size', type: 'metric', metric: 'lines', max: 2 },
-      { id: 'cx', type: 'metric', metric: 'complexity', max: 10 },
-    );
+  it('metric: counts lines of touched files', async () => {
+    const config = withRules({ id: 'size', type: 'metric', metric: 'lines', max: 2 });
     const report = await runChecks(
       config,
-      changes([file('big.ts'), file('small.ts')], { now: { 'big.ts': 'a\nb\nc\n', 'small.ts': 'a\nb\n' } }),
+      changes([file('big.ts'), file('small.ts'), file('gone.ts', 'deleted')], { now: { 'big.ts': 'a\nb\nc\n', 'small.ts': 'a\nb\n' } }),
     );
     expect(report.violations.map((v) => v.message)).toEqual(['big.ts has 3 lines (max 2)']);
-    expect(report.skipped).toEqual([{ rule: 'cx', reason: 'complexity needs code analysis, which is not available yet' }]);
   });
 
   it('commit: checks each commit subject', async () => {
@@ -165,13 +161,6 @@ describe('own rules', () => {
     expect(report.violations.map((v) => [v.rule, v.excerpt])).toEqual([
       ['deny', 'axios'],
       ['allow', 'leftpad'],
-    ]);
-  });
-
-  it('import and call rules wait for code analysis', async () => {
-    const config = withRules({ id: 'no-axios', type: 'import', forbid: ['axios'] });
-    expect((await runChecks(config, changes([]))).skipped).toEqual([
-      { rule: 'no-axios', reason: 'import rules need code analysis, which is not available yet' },
     ]);
   });
 });

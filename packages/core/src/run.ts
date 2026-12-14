@@ -1,5 +1,5 @@
 import { type ConfigFile, type Rule, activeRules } from '@rulewarden/config';
-import { CHECKERS, unsupported } from './checks/index.js';
+import { CHECKERS } from './checks/index.js';
 import { matcher } from './glob.js';
 import type { ChangeSet, Checker, Violation } from './types.js';
 
@@ -12,10 +12,8 @@ export interface Report {
   agent?: string;
 }
 
-function skipReason(rule: Rule, changes: ChangeSet): string | undefined {
-  if (rule.applies_to === 'agents' && !changes.agent) return 'applies to AI agents only';
-  return unsupported(rule);
-}
+const skipReason = (rule: Rule, changes: ChangeSet) =>
+  rule.applies_to === 'agents' && !changes.agent ? 'applies to AI agents only' : undefined;
 
 async function runRule(rule: Rule, changes: ChangeSet): Promise<Violation[]> {
   const include = matcher(rule.include, true);
