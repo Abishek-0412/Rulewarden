@@ -1,5 +1,15 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
+const src = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
 export default defineConfig({
+  // Packages import each other from source, so tests never run against a stale build.
+  resolve: {
+    alias: [
+      { find: /^@rulewarden\/config\/node$/, replacement: src('./packages/config/src/node.ts') },
+      { find: /^@rulewarden\/config$/, replacement: src('./packages/config/src/index.ts') },
+    ],
+  },
   test: { environment: 'node', include: ['packages/*/test/**/*.test.ts'] },
 });

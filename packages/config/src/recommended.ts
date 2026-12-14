@@ -32,7 +32,7 @@ export const RECOMMENDED: readonly BuiltinRule[] = [
     id: 'no-conflict-markers',
     type: 'pattern',
     preset: 'conflict-markers',
-    description: 'Leftover <<<<<<<, ======= or >>>>>>> lines from a merge.',
+    description: 'Leftover <<<<<<< or >>>>>>> lines from a merge.',
     message: 'Resolve the merge conflict and remove the markers.',
   }),
   define('Agents keep the rules unchanged', {
