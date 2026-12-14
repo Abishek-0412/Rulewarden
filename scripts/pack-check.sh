@@ -11,7 +11,7 @@ cd "$work"
 git init -q -b main project
 cd project
 npm init -y >/dev/null
-npm install --silent --no-audit --no-fund "$work"/rulewarden-config-*.tgz "$work"/rulewarden-core-*.tgz "$work"/rulewarden-[0-9]*.tgz "$work"/rulewarden-mcp-*.tgz
+npm install --silent --no-audit --no-fund "$work"/*.tgz
 printf 'node_modules/\n' > .gitignore
 
 npx --no-install rulewarden init | grep -q 'Created rulewarden.yaml'

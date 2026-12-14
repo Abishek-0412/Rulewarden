@@ -1,4 +1,4 @@
-import type { Rule } from '@rulewarden/config';
+import type { Rule } from '@abishek-0412/rulewarden-config';
 import type { Violation } from './types.js';
 
 const MAX_EXCERPT = 120;

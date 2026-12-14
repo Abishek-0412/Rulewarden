@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { type RuleInput, editConfig, starterConfig } from '@rulewarden/config';
+import { type RuleInput, editConfig, starterConfig } from '@abishek-0412/rulewarden-config';
 import { afterEach, describe, expect, it } from 'vitest';
 import { clean, repoPath } from '../src/safe.js';
 import { createServer } from '../src/server.js';

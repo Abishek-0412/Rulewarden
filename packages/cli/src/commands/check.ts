@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { type Scope, check as runCheck, formatJson, formatText } from '@rulewarden/core';
+import { type Scope, check as runCheck, formatJson, formatText } from '@abishek-0412/rulewarden-core';
 import { type Command, EXIT } from '../io.js';
 import { repoRoot } from '../repo.js';
 

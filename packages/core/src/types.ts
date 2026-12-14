@@ -1,4 +1,4 @@
-import type { Rule, Severity } from '@rulewarden/config';
+import type { Rule, Severity } from '@abishek-0412/rulewarden-config';
 
 export type FileStatus = 'added' | 'modified' | 'deleted' | 'renamed';
 

@@ -97,18 +97,18 @@ People can still edit CI and the rule files.
 
 ## Inside the agent: MCP server
 
-[`@rulewarden/mcp`](packages/mcp) lets an agent read the rules before it edits a file and check its own changes before it finishes. Its tools are read-only: `list_rules`, `get_rules_for_file`, `check_changes` and `explain_rule`.
+[`@abishek-0412/rulewarden-mcp`](packages/mcp) lets an agent read the rules before it edits a file and check its own changes before it finishes. Its tools are read-only: `list_rules`, `get_rules_for_file`, `check_changes` and `explain_rule`.
 
 Claude Code:
 
 ```sh
-claude mcp add rulewarden -- npx -y @rulewarden/mcp
+claude mcp add rulewarden -- npx -y @abishek-0412/rulewarden-mcp
 ```
 
 Cursor (`.cursor/mcp.json`) and other agents that use `mcpServers`:
 
 ```json
-{ "mcpServers": { "rulewarden": { "command": "npx", "args": ["-y", "@rulewarden/mcp"] } } }
+{ "mcpServers": { "rulewarden": { "command": "npx", "args": ["-y", "@abishek-0412/rulewarden-mcp"] } } }
 ```
 
 Codex (`~/.codex/config.toml`):
@@ -116,7 +116,7 @@ Codex (`~/.codex/config.toml`):
 ```toml
 [mcp_servers.rulewarden]
 command = "npx"
-args = ["-y", "@rulewarden/mcp", "--repo", "/path/to/your/repo"]
+args = ["-y", "@abishek-0412/rulewarden-mcp", "--repo", "/path/to/your/repo"]
 ```
 
 The server uses the git repo it is started in; `--repo <folder>` picks another.
@@ -131,12 +131,12 @@ Fetch enough history first (`actions/checkout` with `fetch-depth: 0`).
 
 ## Packages
 
-| Package                                 | What it is                                                                |
-| --------------------------------------- | ------------------------------------------------------------------------- |
-| [`rulewarden`](packages/cli)            | The command line tool and git hook                                        |
-| [`@rulewarden/mcp`](packages/mcp)       | The MCP server for agents                                                 |
-| [`@rulewarden/core`](packages/core)     | The checks engine                                                         |
-| [`@rulewarden/config`](packages/config) | The `rulewarden.yaml` format, built-in rules and comment-preserving edits |
+| Package                                              | What it is                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`rulewarden`](packages/cli)                         | The command line tool and git hook                                        |
+| [`@abishek-0412/rulewarden-mcp`](packages/mcp)       | The MCP server for agents                                                 |
+| [`@abishek-0412/rulewarden-core`](packages/core)     | The checks engine                                                         |
+| [`@abishek-0412/rulewarden-config`](packages/config) | The `rulewarden.yaml` format, built-in rules and comment-preserving edits |
 
 ## Security
 

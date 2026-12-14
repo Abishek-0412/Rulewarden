@@ -1,5 +1,5 @@
-import { CONFIG_FILE, starterConfig } from '@rulewarden/config';
-import { readConfig, writeConfig } from '@rulewarden/config/node';
+import { CONFIG_FILE, starterConfig } from '@abishek-0412/rulewarden-config';
+import { readConfig, writeConfig } from '@abishek-0412/rulewarden-config/node';
 import { type Command, EXIT } from '../io.js';
 import { repoRoot } from '../repo.js';
 

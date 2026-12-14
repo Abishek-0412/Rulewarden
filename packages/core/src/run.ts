@@ -1,4 +1,4 @@
-import { type ConfigFile, type Rule, activeRules } from '@rulewarden/config';
+import { type ConfigFile, type Rule, activeRules } from '@abishek-0412/rulewarden-config';
 import { CHECKERS } from './checks/index.js';
 import { matcher } from './glob.js';
 import type { ChangeSet, Checker, Violation } from './types.js';

@@ -9,7 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "npm run build -w @rulewarden/config && npm run build -w @rulewarden/core && npm run build -w rulewarden && npm run build -w @rulewarden/mcp",
+    "build": "npm run build -w @abishek-0412/rulewarden-config && npm run build -w @abishek-0412/rulewarden-core && npm run build -w rulewarden && npm run build -w @abishek-0412/rulewarden-mcp",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "lint": "biome ci .",

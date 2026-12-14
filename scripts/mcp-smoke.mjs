@@ -9,7 +9,11 @@ const { Client } = await import(sdk('client/index.js'));
 const { StdioClientTransport } = await import(sdk('client/stdio.js'));
 const client = new Client({ name: 'pack-check', version: '1' });
 await client.connect(
-  new StdioClientTransport({ command: process.execPath, args: [join(project, 'node_modules/@rulewarden/mcp/dist/cli.js')], cwd: project }),
+  new StdioClientTransport({
+    command: process.execPath,
+    args: [join(project, 'node_modules/@abishek-0412/rulewarden-mcp/dist/cli.js')],
+    cwd: project,
+  }),
 );
 const result = await client.callTool({ name: 'check_changes', arguments: { scope: 'staged' } });
 console.log(result.content[0].text);

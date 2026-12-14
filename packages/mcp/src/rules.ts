@@ -1,6 +1,6 @@
-import { type ConfigFile, type RuleView, listRules, parseConfig } from '@rulewarden/config';
-import { readConfig } from '@rulewarden/config/node';
-import { matcher } from '@rulewarden/core';
+import { type ConfigFile, type RuleView, listRules, parseConfig } from '@abishek-0412/rulewarden-config';
+import { readConfig } from '@abishek-0412/rulewarden-config/node';
+import { matcher } from '@abishek-0412/rulewarden-core';
 import { clean } from './safe.js';
 
 /** The repo's rules, read fresh each call so edits apply at once. */

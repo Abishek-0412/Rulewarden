@@ -1,5 +1,5 @@
-import { ConfigError, listRules, parseConfig } from '@rulewarden/config';
-import { readConfig } from '@rulewarden/config/node';
+import { ConfigError, listRules, parseConfig } from '@abishek-0412/rulewarden-config';
+import { readConfig } from '@abishek-0412/rulewarden-config/node';
 import { type Command, EXIT } from '../io.js';
 import { repoRoot } from '../repo.js';
 

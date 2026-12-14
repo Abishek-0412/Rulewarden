@@ -1,13 +1,13 @@
-# @rulewarden/mcp
+# @abishek-0412/rulewarden-mcp
 
 An MCP server that lets AI coding agents read this repo's [Rulewarden](https://github.com/Abishek-0412/Rulewarden) rules before they edit, and check their own changes before they finish.
 
 ```sh
-claude mcp add rulewarden -- npx -y @rulewarden/mcp
+claude mcp add rulewarden -- npx -y @abishek-0412/rulewarden-mcp
 ```
 
 ```json
-{ "mcpServers": { "rulewarden": { "command": "npx", "args": ["-y", "@rulewarden/mcp"] } } }
+{ "mcpServers": { "rulewarden": { "command": "npx", "args": ["-y", "@abishek-0412/rulewarden-mcp"] } } }
 ```
 
 | Tool                 | What it returns                                                                                   |

@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { starterConfig } from '@rulewarden/config';
+import { starterConfig } from '@abishek-0412/rulewarden-config';
 import { afterEach, describe, expect, it } from 'vitest';
 import { check, collectChanges, detectAgent } from '../src/index.js';
 

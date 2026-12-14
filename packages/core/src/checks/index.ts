@@ -1,4 +1,4 @@
-import type { Rule } from '@rulewarden/config';
+import type { Rule } from '@abishek-0412/rulewarden-config';
 import type { Checker } from '../types.js';
 import { checkCall } from './call.js';
 import { checkCommit } from './commit.js';

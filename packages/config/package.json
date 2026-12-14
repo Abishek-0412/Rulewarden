@@ -1,5 +1,5 @@
 {
-  "name": "@rulewarden/config",
+  "name": "@abishek-0412/rulewarden-config",
   "version": "0.1.0",
   "description": "The rulewarden.yaml format: rule schema, the built-in recommended rules, and comment-preserving edits.",
   "license": "MIT",

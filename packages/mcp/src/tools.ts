@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { listRules } from '@rulewarden/config';
-import { type Scope, check, formatText } from '@rulewarden/core';
+import { listRules } from '@abishek-0412/rulewarden-config';
+import { type Scope, check, formatText } from '@abishek-0412/rulewarden-core';
 import { z } from 'zod';
 import { describe, explain, loadRules, rulesFor } from './rules.js';
 import { repoPath } from './safe.js';

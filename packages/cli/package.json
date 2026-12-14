@@ -42,7 +42,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@rulewarden/config": "0.1.0",
-    "@rulewarden/core": "0.1.0"
+    "@abishek-0412/rulewarden-config": "0.1.0",
+    "@abishek-0412/rulewarden-core": "0.1.0"
   }
 }

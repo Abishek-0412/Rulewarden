@@ -1,4 +1,4 @@
-import { type RuleInput, editConfig, parseConfig, starterConfig } from '@rulewarden/config';
+import { type RuleInput, editConfig, parseConfig, starterConfig } from '@abishek-0412/rulewarden-config';
 import { describe, expect, it } from 'vitest';
 import { type ChangeSet, type FileChange, runChecks } from '../src/index.js';
 

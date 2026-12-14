@@ -1,5 +1,5 @@
-import { ConfigError, parseConfig } from '@rulewarden/config';
-import { readConfig } from '@rulewarden/config/node';
+import { ConfigError, parseConfig } from '@abishek-0412/rulewarden-config';
+import { readConfig } from '@abishek-0412/rulewarden-config/node';
 import { type CollectOptions, collectChanges } from './git.js';
 import { type Report, runChecks } from './run.js';
 
