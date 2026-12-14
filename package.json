@@ -14,7 +14,8 @@
     "test": "vitest run",
     "lint": "biome ci .",
     "format": "biome format --write .",
-    "test:pack": "bash scripts/pack-check.sh"
+    "test:pack": "bash scripts/pack-check.sh",
+    "ci": "bash scripts/ci-local.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
