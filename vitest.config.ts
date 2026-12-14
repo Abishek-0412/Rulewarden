@@ -12,5 +12,11 @@ export default defineConfig({
       { find: /^@rulewarden\/core$/, replacement: src('./packages/core/src/index.ts') },
     ],
   },
-  test: { environment: 'node', include: ['packages/*/test/**/*.test.ts'] },
+  test: {
+    environment: 'node',
+    include: ['packages/*/test/**/*.test.ts'],
+    // Many tests create real git repos; starting git is slow on Windows runners.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
+  },
 });
