@@ -16,7 +16,8 @@ Usage: rulewarden <command>
   check --base <ref> [--head <ref>]
                           Check the commits from <ref> to HEAD (for CI)
         [--format text|json]
-  rules                   List the rules and whether each is on
+  rules                   List the rules by category and whether each is on
+  rules all-on            Switch every rule on, including those off by default
   hook install            Check every commit with a git pre-commit hook
   hook uninstall          Remove that hook
 `;

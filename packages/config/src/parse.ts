@@ -32,8 +32,10 @@ export function validate(raw: unknown): ConfigFile {
     if (seen.has(id)) throw new ConfigError(`${CONFIG_FILE}: rule ${id} appears twice`);
     seen.add(id);
   }
-  const unknown = config.disabled.find((id) => !BUILTIN_IDS.has(id));
-  if (unknown) throw new ConfigError(`${CONFIG_FILE}: disabled: ${unknown} is not a built-in rule`);
+  for (const key of ['disabled', 'enabled'] as const) {
+    const unknown = config[key].find((id) => !BUILTIN_IDS.has(id));
+    if (unknown) throw new ConfigError(`${CONFIG_FILE}: ${key}: ${unknown} is not a built-in rule`);
+  }
   return config;
 }
 

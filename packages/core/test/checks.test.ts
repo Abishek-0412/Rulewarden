@@ -55,10 +55,80 @@ describe('built-in rules', () => {
     const files = [file('.github/workflows/ci.yml'), file('AGENTS.md'), file('docs/CLAUDE.md'), file('rulewarden.yaml')];
     const human = await runChecks(config, changes(files));
     expect(human.violations).toEqual([]);
-    expect(human.skipped.map((s) => s.rule)).toEqual(['protect-agent-rules', 'protect-ci']);
+    expect(human.skipped.map((s) => s.rule)).toEqual(expect.arrayContaining(['protect-agent-rules', 'protect-ci']));
     const agent = await runChecks(config, changes(files, { agent: 'claude' }));
     expect(ids(agent).sort()).toEqual(['protect-agent-rules', 'protect-agent-rules', 'protect-agent-rules', 'protect-ci']);
     expect(agent.agent).toBe('claude');
+  });
+
+  it('let agents add migrations and tests, but not edit migrations, delete or skip tests', async () => {
+    const files = [
+      file('db/migrations/002_add.sql', 'added'),
+      file('db/migrations/001_init.sql', 'modified'),
+      file('drizzle/migrations/meta/_journal.json', 'modified'),
+      file('src/cart.test.ts', 'deleted'),
+      file('src/new.test.ts', 'added', ["it.skip('works', () => {});", "test('ok', () => {});"]),
+      file('tests/test_cart.py', 'modified', ['@pytest.mark.skip(reason="flaky")']),
+    ];
+    const agent = await runChecks(config, changes(files, { agent: 'claude' }));
+    expect(agent.violations.map((v) => `${v.rule} ${v.file}`).sort()).toEqual([
+      'agents-keep-migrations db/migrations/001_init.sql',
+      'agents-keep-test-files src/cart.test.ts',
+      'agents-no-skipped-tests src/new.test.ts',
+      'agents-no-skipped-tests tests/test_cart.py',
+    ]);
+    expect((await runChecks(config, changes(files))).violations).toEqual([]);
+  });
+
+  it('catch focused tests only in test files, and not model.fit()', async () => {
+    const report = await runChecks(
+      config,
+      changes([
+        file('src/a.test.ts', 'modified', ["describe.only('a', () => {});", "fit('b', () => {});", 'model.fit(data);']),
+        file('src/train.ts', 'modified', ['fit(data);']),
+      ]),
+    );
+    expect(report.violations.map((v) => `${v.rule}:${v.line}`)).toEqual(['no-focused-tests:1', 'no-focused-tests:2']);
+  });
+
+  it('warn, without failing, on console.log, @ts-ignore, raw HTML and TODOs without a ticket', async () => {
+    const code = [
+      "console.log('x');",
+      '// @ts-ignore',
+      'el.innerHTML = html;',
+      '<div dangerouslySetInnerHTML={{ __html: h }} />',
+      '// TODO tidy this',
+      '// TODO(ABC-123) tidy this',
+      '// TODO: see #42',
+      'if (el.innerHTML === old) {}',
+    ];
+    const report = await runChecks(
+      config,
+      changes([file('src/a.tsx', 'modified', code), file('scripts/build.ts', 'modified', ["console.log('built');"])], {
+        now: { 'src/a.tsx': code.join('\n'), 'scripts/build.ts': "console.log('built');" },
+      }),
+    );
+    expect(report.violations.map((v) => `${v.rule}:${v.line}:${v.severity}`).sort()).toEqual([
+      'no-console-log:1:warning',
+      'no-ts-ignore:2:warning',
+      'no-unsafe-html:3:warning',
+      'no-unsafe-html:4:warning',
+      'todo-needs-ticket:5:warning',
+    ]);
+    expect(report.violations.some((v) => v.severity === 'error')).toBe(false);
+  });
+
+  it('switched on, check file size, test pairs and ticket ids', async () => {
+    const all = parseConfig(editConfig(starterConfig(), { kind: 'all-on' }));
+    const long = 'x\n'.repeat(301);
+    const report = await runChecks(
+      all,
+      changes([file('src/big.ts', 'modified', ['x'])], {
+        now: { 'src/big.ts': long },
+        commits: [{ sha: 'abc', message: 'tidy things', author: 'Dev', email: 'dev@example.com' }],
+      }),
+    );
+    expect(ids(report).sort()).toEqual(['changelog-with-source', 'commit-names-ticket', 'max-file-lines', 'tests-beside-source']);
   });
 
   it('skip a switched-off rule', async () => {

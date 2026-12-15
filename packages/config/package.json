@@ -1,8 +1,13 @@
 {
   "name": "@abishek-0412/rulewarden-config",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The rulewarden.yaml format: rule schema, the built-in recommended rules, and comment-preserving edits.",
   "license": "MIT",
+  "author": "Abishek N",
+  "homepage": "https://github.com/Abishek-0412/Rulewarden/tree/main/packages/config#readme",
+  "bugs": {
+    "url": "https://github.com/Abishek-0412/Rulewarden/issues"
+  },
   "type": "module",
   "repository": {
     "type": "git",
@@ -33,5 +38,14 @@
   "dependencies": {
     "yaml": "2.9.1",
     "zod": "4.6.7"
-  }
+  },
+  "keywords": [
+    "rulewarden",
+    "rules",
+    "yaml",
+    "config",
+    "schema",
+    "zod",
+    "ai-agents"
+  ]
 }

@@ -2,7 +2,9 @@ import { CONFIG_FILE } from './schema.js';
 
 /** The text of a new rulewarden.yaml, with the built-in rules on. */
 export const starterConfig = (): string => `# ${CONFIG_FILE}: the rules Rulewarden checks in this repo.
-# Built-in rules are on. Switch one off by adding its id under disabled.
+# Most built-in rules are on. Switch one off by adding its id under disabled;
+# switch on one that is off by default (size limits, ticket ids) under enabled.
+# See them all with: rulewarden rules
 # Add your own rules under rules. See https://github.com/Abishek-0412/Rulewarden
 version: 1
 defaults: recommended

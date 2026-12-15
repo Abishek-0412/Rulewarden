@@ -1,14 +1,16 @@
 import { type Document, isMap, isScalar, isSeq } from 'yaml';
 import { ConfigError } from './errors.js';
 import { describeIssue, parseDoc, validate } from './parse.js';
-import { BUILTIN_IDS } from './recommended.js';
+import { BUILTIN_IDS, RECOMMENDED } from './recommended.js';
 import { type ConfigFile, Rule, type RuleInput } from './schema.js';
 
 export type Change =
   | { kind: 'toggle'; id: string; enabled: boolean }
   | { kind: 'add'; rule: RuleInput }
   | { kind: 'update'; id: string; rule: RuleInput }
-  | { kind: 'remove'; id: string };
+  | { kind: 'remove'; id: string }
+  /** Switches every rule on: built-in ones, including those off by default, and the repo's own. */
+  | { kind: 'all-on' };
 
 type Handler<K extends Change['kind']> = (doc: Document, config: ConfigFile, change: Extract<Change, { kind: K }>) => void;
 
@@ -51,16 +53,34 @@ function append(doc: Document, key: string, value: unknown): void {
     doc.set(key, doc.createNode([value]));
     return;
   }
-  seq.flow = key === 'disabled';
+  seq.flow = key === 'disabled' || key === 'enabled';
   seq.add(doc.createNode(value));
+}
+
+const indexIn = (doc: Document, key: string, id: string): number => {
+  const seq = doc.get(key);
+  return isSeq(seq) ? seq.items.findIndex((item) => isScalar(item) && item.value === id) : -1;
+};
+
+/** Removes `id` from a list; an `enabled` list left empty is removed, so older versions still read the file. */
+function drop(doc: Document, key: string, id: string): void {
+  const index = indexIn(doc, key, id);
+  if (index < 0) return;
+  doc.deleteIn([key, index]);
+  const seq = doc.get(key);
+  if (key === 'enabled' && isSeq(seq) && seq.items.length === 0) doc.delete(key);
 }
 
 function toggleBuiltin(doc: Document, config: ConfigFile, id: string, enabled: boolean): void {
   if (config.defaults !== 'recommended') throw new ConfigError('Built-in rules are off for this repo (defaults: none)');
-  const disabled = doc.get('disabled');
-  const index = isSeq(disabled) ? disabled.items.findIndex((item) => isScalar(item) && item.value === id) : -1;
-  if (enabled && index >= 0) doc.deleteIn(['disabled', index]);
-  if (!enabled && index < 0) append(doc, 'disabled', id);
+  const onByDefault = RECOMMENDED.find((b) => b.rule.id === id)?.on ?? true;
+  if (enabled) {
+    drop(doc, 'disabled', id);
+    if (!onByDefault && indexIn(doc, 'enabled', id) < 0) append(doc, 'enabled', id);
+  } else {
+    drop(doc, 'enabled', id);
+    if (onByDefault && indexIn(doc, 'disabled', id) < 0) append(doc, 'disabled', id);
+  }
 }
 
 const toggle: Handler<'toggle'> = (doc, config, { id, enabled }) => {
@@ -87,7 +107,12 @@ const remove: Handler<'remove'> = (doc, _config, { id }) => {
   doc.deleteIn(['rules', ownIndex(doc, id)]);
 };
 
-const HANDLERS: { [K in Change['kind']]: Handler<K> } = { toggle, add, update, remove };
+const allOn: Handler<'all-on'> = (doc, config) => {
+  if (config.defaults === 'recommended') for (const b of RECOMMENDED) toggleBuiltin(doc, config, b.rule.id, true);
+  for (const rule of config.rules) if (!rule.enabled) doc.deleteIn(['rules', ownIndex(doc, rule.id), 'enabled']);
+};
+
+const HANDLERS: { [K in Change['kind']]: Handler<K> } = { toggle, add, update, remove, 'all-on': allOn };
 
 /**
  * Applies one change and returns the new file text. Comments and the order of

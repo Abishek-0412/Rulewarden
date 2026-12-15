@@ -141,6 +141,8 @@ export const ConfigFile = z.strictObject({
   defaults: z.enum(['recommended', 'none']).default('recommended'),
   /** Built-in rules that are switched off. */
   disabled: z.array(RuleId).max(MAX_RULES).default([]),
+  /** Built-in rules that are off by default and switched on here. */
+  enabled: z.array(RuleId).max(MAX_RULES).default([]),
   /** The repo's own rules. */
   rules: z.array(Rule).max(MAX_RULES).default([]),
 });

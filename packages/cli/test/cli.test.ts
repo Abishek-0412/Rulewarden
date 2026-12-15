@@ -38,8 +38,13 @@ describe('rulewarden init and rules', () => {
     expect(await readFile(join(root, 'rulewarden.yaml'), 'utf8')).toContain('defaults: recommended');
     expect((await run('init')).out).toBe('rulewarden.yaml already exists.');
     const rules = await run('rules');
-    expect(rules.out).toContain('● no-secrets');
-    expect(rules.out).toContain('6 of 6 rules on');
+    expect(rules.out).toContain('Security\n  ● no-secrets');
+    expect(rules.out).toContain('○ max-file-lines');
+    expect(rules.out).toContain('14 of 20 rules on');
+    const all = await run('rules', 'all-on');
+    expect(all.out).toContain('20 of 20 rules on');
+    expect(await readFile(join(root, 'rulewarden.yaml'), 'utf8')).toContain('enabled: [ tests-beside-source,');
+    expect(await run('rules', 'everything')).toMatchObject({ code: EXIT.failed, err: expect.stringContaining('Unknown option') });
   });
 
   it('asks for init when there is no file, and explains a folder outside git', async () => {
@@ -61,7 +66,7 @@ describe('rulewarden check', () => {
     await git('add', '.');
     expect(await run('check')).toMatchObject({
       code: EXIT.ok,
-      out: expect.stringMatching(/^✔ Rulewarden: all rules pass \(4 rules checked\)$/),
+      out: expect.stringMatching(/^✔ Rulewarden: all rules pass \(9 rules checked\)$/),
     });
 
     await write('src/a.ts', 'export const a = 1;\ndebugger;\n');
@@ -74,7 +79,7 @@ describe('rulewarden check', () => {
         '✖ .env  no-env-files  Do not commit .env files. Commit a .env.example without real values instead.',
         '✖ src/a.ts:2  no-debugger  Remove the debugger statement.  (debugger;)',
         '',
-        'Rulewarden: 2 errors, 0 warnings · 4 rules checked',
+        'Rulewarden: 2 errors, 0 warnings · 9 rules checked',
         'Fix the errors above, then commit again.',
       ].join('\n'),
     );

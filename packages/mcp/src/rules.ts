@@ -26,7 +26,7 @@ export const rulesFor = (config: ConfigFile, path: string) => listRules(config).
 
 /** One line per rule: id, kind, severity, and what to do. */
 export function describe(view: RuleView): string {
-  const kind = view.builtin ? 'built-in' : view.type;
+  const kind = view.builtin ? `built-in, ${view.category}` : view.type;
   const who = view.rule.applies_to === 'agents' ? ', agents only' : '';
   const status = view.enabled ? '' : ' [off]';
   return `- ${view.id} (${kind}, ${view.severity}${who})${status}: ${clean(view.rule.message ?? view.title, 300)}`;

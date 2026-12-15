@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUILTIN_IDS,
+  CATEGORIES,
   ConfigError,
   type RuleInput,
   RECOMMENDED,
@@ -14,18 +15,47 @@ import {
 const own = (yaml: string) => `version: 1\nrules:\n${yaml}`;
 
 describe('built-in rules', () => {
-  it('are the six rules that hold for any repo, all valid and on by default', () => {
-    expect([...BUILTIN_IDS]).toEqual([
-      'no-secrets',
-      'no-env-files',
-      'no-conflict-markers',
-      'protect-agent-rules',
-      'protect-ci',
-      'no-debugger',
-    ]);
+  it('each have a category; the ones that depend on the project are off by default', () => {
     const views = listRules(parseConfig(starterConfig()));
-    expect(views.every((v) => v.builtin && v.enabled)).toBe(true);
+    expect(views).toHaveLength(BUILTIN_IDS.size);
+    expect(views.every((v) => v.builtin && v.category && CATEGORIES.includes(v.category))).toBe(true);
+    expect(views.filter((v) => !v.enabled).map((v) => v.id)).toEqual([
+      'tests-beside-source',
+      'max-file-lines',
+      'max-component-lines',
+      'max-function-complexity',
+      'commit-names-ticket',
+      'changelog-with-source',
+    ]);
     expect(views.find((v) => v.id === 'protect-ci')?.rule.applies_to).toBe('agents');
+  });
+
+  it('keep the ids of the first release, and never reuse ids from the README examples', () => {
+    for (const id of ['no-secrets', 'no-env-files', 'no-conflict-markers', 'protect-agent-rules', 'protect-ci', 'no-debugger'])
+      expect(BUILTIN_IDS).toContain(id);
+    for (const id of ['no-console', 'tests', 'migrations', 'small-files', 'commit-style', 'no-axios'])
+      expect(BUILTIN_IDS).not.toContain(id);
+  });
+
+  it('switch an off-by-default rule on in enabled, and off again without leaving an empty list', () => {
+    const on = editConfig(starterConfig(), { kind: 'toggle', id: 'max-file-lines', enabled: true });
+    expect(parseConfig(on).enabled).toEqual(['max-file-lines']);
+    expect(listRules(parseConfig(on)).find((v) => v.id === 'max-file-lines')?.enabled).toBe(true);
+    const off = editConfig(on, { kind: 'toggle', id: 'max-file-lines', enabled: false });
+    expect(off).not.toContain('enabled:');
+    expect(parseConfig(off).disabled).toEqual([]);
+  });
+
+  it('are all switched on, with the repo’s own rules, in one change', () => {
+    let text = editConfig(starterConfig(), { kind: 'toggle', id: 'no-debugger', enabled: false });
+    text = editConfig(text, { kind: 'add', rule: { id: 'no-log', type: 'call', forbid: ['log'], enabled: false } });
+    const all = parseConfig(editConfig(text, { kind: 'all-on' }));
+    expect(listRules(all).every((v) => v.enabled)).toBe(true);
+    expect(all.disabled).toEqual([]);
+  });
+
+  it('reject an unknown id in enabled', () => {
+    expect(() => parseConfig('version: 1\nenabled: [no-such-rule]\n')).toThrow('enabled: no-such-rule is not a built-in rule');
   });
 
   it('are left out with defaults: none', () => {

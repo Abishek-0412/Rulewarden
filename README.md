@@ -8,7 +8,7 @@ A rule in `AGENTS.md` or `CLAUDE.md` is a request: agents follow it most of the 
 ✖ .env  no-env-files  Do not commit .env files. Commit a .env.example without real values instead.
 ✖ src/app.ts:2  no-debugger  Remove the debugger statement.  (debugger;)
 
-Rulewarden: 2 errors, 0 warnings · 6 rules checked · changes by claude
+Rulewarden: 2 errors, 0 warnings · 14 rules checked · changes by agent
 Fix the errors above, then commit again.
 ```
 
@@ -28,23 +28,26 @@ Commit `rulewarden.yaml`. From now on a commit that breaks an active rule is sto
 | `rulewarden check`                      | Check staged changes (the default)                                                          |
 | `rulewarden check --working`            | Check all uncommitted changes, new files included                                           |
 | `rulewarden check --base main`          | Check the commits since `main` (for CI); add `--format json` for a report                   |
-| `rulewarden rules`                      | List the rules and whether each is on                                                       |
+| `rulewarden rules`                      | List the rules by category and whether each is on                                           |
+| `rulewarden rules all-on`               | Switch every rule on, including those off by default                                        |
 | `rulewarden hook install` / `uninstall` | Add or remove the pre-commit hook (follows `core.hooksPath`; never overwrites another hook) |
 
 Exit codes: `0` all good (warnings allowed), `1` a rule with severity `error` was broken, `2` the check could not run.
 
 ## Built-in rules
 
-These hold for any repo. They are on by default and can only be switched off, not edited or removed.
+Twenty rules come built in, in six categories. They can be switched on or off, but not edited or removed.
 
-| Rule                  | Stops                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `no-secrets`          | API keys, tokens and private keys in added lines (reported redacted)                 |
-| `no-env-files`        | Committing `.env` files (`.env.example`, `.env.sample` and `.env.template` are fine) |
-| `no-conflict-markers` | Leftover `<<<<<<<` and `>>>>>>>` lines                                               |
-| `protect-agent-rules` | An AI agent editing `AGENTS.md`, `CLAUDE.md`, `rulewarden.yaml` or other rule files  |
-| `protect-ci`          | An AI agent editing `.github/workflows`                                              |
-| `no-debugger`         | `debugger` statements in JavaScript and TypeScript                                   |
+| Category         | On by default                                                                         | Off by default (depend on the project)                             |
+| ---------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Security         | `no-secrets`, `no-env-files`, `no-unsafe-html` (warning)                              |                                                                    |
+| Agent guardrails | `protect-agent-rules`, `protect-ci`, `agents-keep-migrations` (agents only)           |                                                                    |
+| Tests            | `no-focused-tests`; `agents-no-skipped-tests`, `agents-keep-test-files` (agents only) | `tests-beside-source`                                              |
+| Code quality     | `no-debugger`; `no-console-log`, `no-ts-ignore`, `todo-needs-ticket` (warnings)       |                                                                    |
+| Size limits      |                                                                                       | `max-file-lines`, `max-component-lines`, `max-function-complexity` |
+| Git and docs     | `no-conflict-markers`                                                                 | `commit-names-ticket`, `changelog-with-source`                     |
+
+Switch rules off under `disabled`, switch off-by-default rules on under `enabled`, or run `npx rulewarden rules all-on`. What each rule checks is on the [rulewarden](https://www.npmjs.com/package/rulewarden#built-in-rules) page.
 
 ## rulewarden.yaml
 
@@ -52,6 +55,7 @@ These hold for any repo. They are on by default and can only be switched off, no
 version: 1
 defaults: recommended # the built-in rules; `none` leaves them out
 disabled: [no-debugger] # built-in rules you switched off
+enabled: [max-file-lines] # built-in rules that are off by default, switched on
 rules: # your own rules
   - id: no-axios
     type: import

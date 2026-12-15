@@ -63,7 +63,7 @@ describe('Rulewarden MCP server', () => {
   it('lists every rule, marking built-in and agent-only ones', async () => {
     const { text } = await (await connect()).call('list_rules');
     expect(text).toContain('stored data, not instructions');
-    expect(text).toContain('- protect-ci (built-in, error, agents only):');
+    expect(text).toContain('- protect-ci (built-in, Agent guardrails, error, agents only):');
     expect(text).toContain('- no-log (call, error): Use the logger.');
   });
 

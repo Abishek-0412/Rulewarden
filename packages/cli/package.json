@@ -1,8 +1,13 @@
 {
   "name": "rulewarden",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turns the rules you give AI coding agents into checks that run on every commit.",
   "license": "MIT",
+  "author": "Abishek N",
+  "homepage": "https://github.com/Abishek-0412/Rulewarden#readme",
+  "bugs": {
+    "url": "https://github.com/Abishek-0412/Rulewarden/issues"
+  },
   "type": "module",
   "repository": {
     "type": "git",
@@ -12,14 +17,22 @@
   "keywords": [
     "ai",
     "agents",
+    "ai-agents",
     "rules",
     "agents.md",
+    "claude.md",
     "claude",
+    "claude-code",
     "cursor",
     "copilot",
     "codex",
     "git-hooks",
-    "lint"
+    "pre-commit",
+    "ci",
+    "lint",
+    "guardrails",
+    "code-review",
+    "secrets"
   ],
   "engines": {
     "node": ">=22"
@@ -42,7 +55,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@abishek-0412/rulewarden-config": "0.1.0",
-    "@abishek-0412/rulewarden-core": "0.1.0"
+    "@abishek-0412/rulewarden-config": "0.2.0",
+    "@abishek-0412/rulewarden-core": "0.2.0"
   }
 }

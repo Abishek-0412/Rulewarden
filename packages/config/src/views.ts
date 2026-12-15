@@ -1,4 +1,4 @@
-import { RECOMMENDED } from './recommended.js';
+import { type BuiltinRule, type Category, RECOMMENDED } from './recommended.js';
 import type { ConfigFile, Rule, RuleType, Severity } from './schema.js';
 
 /** One rule as a settings screen shows it. */
@@ -10,27 +10,32 @@ export interface RuleView {
   builtin: boolean;
   enabled: boolean;
   title: string;
+  /** Built-in rules only. */
+  category?: Category;
   description?: string;
   rule: Rule;
 }
 
-const view = (rule: Rule, title: string, builtin: boolean, enabled: boolean): RuleView => ({
+const view = (rule: Rule, title: string, builtin: boolean, enabled: boolean, category?: Category): RuleView => ({
   id: rule.id,
   type: rule.type,
   severity: rule.severity,
   builtin,
   enabled,
   title,
+  ...(category && { category }),
   ...(rule.description && { description: rule.description }),
   rule,
 });
 
+/** Off in `disabled` always wins; off-by-default rules need to be in `enabled`. */
+export const builtinOn = (config: ConfigFile, b: BuiltinRule): boolean =>
+  !config.disabled.includes(b.rule.id) && (b.on || config.enabled.includes(b.rule.id));
+
 /** Every rule the file knows about: built-in ones first, then the repo's own. */
 export function listRules(config: ConfigFile): RuleView[] {
   const builtins =
-    config.defaults === 'recommended'
-      ? RECOMMENDED.map(({ title, rule }) => view(rule, title, true, !config.disabled.includes(rule.id)))
-      : [];
+    config.defaults === 'recommended' ? RECOMMENDED.map((b) => view(b.rule, b.title, true, builtinOn(config, b), b.category)) : [];
   return [...builtins, ...config.rules.map((rule) => view(rule, rule.message ?? rule.id, false, rule.enabled))];
 }
 

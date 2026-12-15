@@ -1,8 +1,13 @@
 {
   "name": "@abishek-0412/rulewarden-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rulewarden's checks engine: reads git changes and runs the rules in rulewarden.yaml.",
   "license": "MIT",
+  "author": "Abishek N",
+  "homepage": "https://github.com/Abishek-0412/Rulewarden/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/Abishek-0412/Rulewarden/issues"
+  },
   "type": "module",
   "repository": {
     "type": "git",
@@ -29,10 +34,19 @@
   "dependencies": {
     "@babel/parser": "8.1.3",
     "@babel/types": "8.1.3",
-    "@abishek-0412/rulewarden-config": "0.1.0",
+    "@abishek-0412/rulewarden-config": "0.2.0",
     "picomatch": "4.0.7"
   },
   "devDependencies": {
     "@types/picomatch": "4.0.3"
-  }
+  },
+  "keywords": [
+    "rulewarden",
+    "rules",
+    "git",
+    "diff",
+    "checks",
+    "ai-agents",
+    "guardrails"
+  ]
 }
