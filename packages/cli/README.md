@@ -149,7 +149,7 @@ enabled: [max-file-lines, commit-names-ticket]
 disabled: [no-console-log]
 ```
 
-To switch everything on at once, run `npx rulewarden rules all-on`. If a built-in limit doesn't fit your project, switch it off and write your own rule with a different limit, such as a `metric` rule with `max: 500`.
+`enabled` needs rulewarden 0.2.0 or later: run `npm install --save-dev rulewarden@latest` in a repo that uses an older version. To switch everything on at once, run `npx rulewarden rules all-on`. If a built-in limit doesn't fit your project, switch it off and write your own rule with a different limit, such as a `metric` rule with `max: 500`.
 
 ## Writing your own rules
 
@@ -352,6 +352,8 @@ The hook Rulewarden installs runs the project's own copy from `node_modules`, th
 **Does it replace my linter?** No. Linters check code style everywhere; Rulewarden checks the repo-level rules you would otherwise write in `AGENTS.md`: what may change, what may be imported, what must come with tests, and what agents may touch.
 
 **Will it fail on old code?** No. Checks look only at what changed: added lines, changed files and new commits.
+
+**What if `rulewarden.yaml` was written by a newer version?** A setting or built-in rule id this version doesn't know is ignored, and `rulewarden check` says so at the top of its report. Everything else is still checked. Update rulewarden to use the new setting.
 
 **Does it call an AI model?** No. Every check is deterministic and runs offline.
 

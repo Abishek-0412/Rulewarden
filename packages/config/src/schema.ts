@@ -135,7 +135,8 @@ export type RuleType = Rule['type'];
 
 export const RULE_TYPES = Rule.options.map((o) => o.shape.type.value) as RuleType[];
 
-export const ConfigFile = z.strictObject({
+/** Unknown top-level keys are dropped (and reported), so a file written by a newer version still loads. */
+export const ConfigFile = z.object({
   version: z.literal(1),
   /** `recommended` turns on the built-in rules; `none` leaves them out. */
   defaults: z.enum(['recommended', 'none']).default('recommended'),
@@ -146,4 +147,7 @@ export const ConfigFile = z.strictObject({
   /** The repo's own rules. */
   rules: z.array(Rule).max(MAX_RULES).default([]),
 });
-export type ConfigFile = z.infer<typeof ConfigFile>;
+export type ConfigFile = z.infer<typeof ConfigFile> & {
+  /** What was ignored while reading the file, such as a setting from a newer version. */
+  notices?: string[];
+};

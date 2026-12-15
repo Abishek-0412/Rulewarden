@@ -10,6 +10,8 @@ export interface Report {
   /** Rules that did not run, and why. */
   skipped: Array<{ rule: string; reason: string }>;
   agent?: string;
+  /** Parts of rulewarden.yaml that were ignored, such as a setting from a newer version. */
+  notices?: string[];
 }
 
 const skipReason = (rule: Rule, changes: ChangeSet) =>
@@ -29,7 +31,13 @@ const byPlace = (a: Violation, b: Violation) => compare(a.file ?? '', b.file ?? 
 
 /** Runs every active rule against a change set. */
 export async function runChecks(config: ConfigFile, changes: ChangeSet): Promise<Report> {
-  const report: Report = { violations: [], checked: [], skipped: [], ...(changes.agent && { agent: changes.agent }) };
+  const report: Report = {
+    violations: [],
+    checked: [],
+    skipped: [],
+    ...(changes.agent && { agent: changes.agent }),
+    ...(config.notices && { notices: config.notices }),
+  };
   for (const rule of activeRules(config)) {
     const reason = skipReason(rule, changes);
     if (reason) {

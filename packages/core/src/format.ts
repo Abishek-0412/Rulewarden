@@ -16,10 +16,12 @@ const line = (v: Violation) =>
 /** A short text report that people and agents can both act on. */
 export function formatText(report: Report): string {
   const checked = `${plural(report.checked.length, 'rule')} checked${report.agent ? ` · changes by ${report.agent}` : ''}`;
-  if (report.violations.length === 0) return `✔ Rulewarden: all rules pass (${checked})`;
+  const notices = (report.notices ?? []).map((n) => `⚠ ${n}`);
+  if (report.violations.length === 0) return [...notices, `✔ Rulewarden: all rules pass (${checked})`].join('\n');
   const errors = report.violations.filter((v) => v.severity === 'error').length;
   const footer = `Rulewarden: ${plural(errors, 'error')}, ${plural(report.violations.length - errors, 'warning')} · ${checked}`;
-  return [...report.violations.map(line), '', footer, ...(errors ? ['Fix the errors above, then commit again.'] : [])].join('\n');
+  const fix = errors ? ['Fix the errors above, then commit again.'] : [];
+  return [...notices, ...report.violations.map(line), '', footer, ...fix].join('\n');
 }
 
 export const formatJson = (report: Report) => JSON.stringify(report, null, 2);

@@ -85,6 +85,17 @@ describe('rulewarden check', () => {
     );
   });
 
+  it('still checks a file written by a newer version, and says what it ignored', async () => {
+    const { git, write, run } = await repo();
+    await write('rulewarden.yaml', 'version: 1\nenabled: [rule-from-later]\n');
+    await write('src/a.ts', 'debugger;\n');
+    await git('add', '.');
+    const result = await run('check');
+    expect(result.code).toBe(EXIT.broken);
+    expect(result.out).toMatch(/^⚠ rulewarden.yaml: enabled: rule-from-later is not a built-in rule; it is ignored/);
+    expect(result.out).toContain('no-debugger');
+  });
+
   it('checks a commit range as JSON, and passes on warnings alone', async () => {
     const { git, write, run } = await repo();
     await write(

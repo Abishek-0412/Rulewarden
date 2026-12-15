@@ -54,8 +54,15 @@ describe('built-in rules', () => {
     expect(all.disabled).toEqual([]);
   });
 
-  it('reject an unknown id in enabled', () => {
-    expect(() => parseConfig('version: 1\nenabled: [no-such-rule]\n')).toThrow('enabled: no-such-rule is not a built-in rule');
+  it('ignore, and report, a setting or built-in id from a newer version, so older hooks keep working', () => {
+    const config = parseConfig('version: 1\nenabled: [rule-from-later]\nsettings: {}\n');
+    expect(config.notices).toEqual([
+      'rulewarden.yaml: settings is not a setting; it is ignored; a newer version of Rulewarden may have written it',
+      'rulewarden.yaml: enabled: rule-from-later is not a built-in rule; it is ignored; a newer version of Rulewarden may have written it',
+    ]);
+    expect(listRules(config).every((v) => v.id !== 'rule-from-later')).toBe(true);
+    expect(parseConfig(starterConfig()).notices).toBeUndefined();
+    expect(editConfig('version: 1\nsettings: {}\n', { kind: 'toggle', id: 'no-debugger', enabled: false })).toContain('settings: {}');
   });
 
   it('are left out with defaults: none', () => {
@@ -87,8 +94,10 @@ describe('built-in rules', () => {
     expect(() => parseConfig(own('  - { id: no-secrets, type: call, forbid: [x] }\n'))).toThrow('belongs to a built-in rule');
   });
 
-  it('refuses unknown ids in disabled, so a typo is caught', () => {
-    expect(() => parseConfig('version: 1\ndisabled: [no-secret]\n')).toThrow('disabled: no-secret is not a built-in rule');
+  it('reports an unknown id in disabled, so a typo is seen, and keeps the real rule on', () => {
+    const config = parseConfig('version: 1\ndisabled: [no-secret]\n');
+    expect(config.notices?.[0]).toContain('disabled: no-secret is not a built-in rule');
+    expect(listRules(config).find((v) => v.id === 'no-secrets')?.enabled).toBe(true);
   });
 });
 
@@ -162,7 +171,7 @@ describe('reading the file', () => {
   it('explains bad files', () => {
     expect(() => parseConfig('version: 2\n')).toThrow('rulewarden.yaml: version:');
     expect(() => parseConfig('version: 1\nversion: 1\n')).toThrow(ConfigError);
-    expect(() => parseConfig('version: 1\nextra: true\n')).toThrow('rulewarden.yaml');
+    expect(parseConfig('version: 1\nextra: true\n').notices?.[0]).toContain('extra is not a setting');
     expect(() => parseConfig(own('  - { id: a, type: call, forbid: [x] }\n  - { id: a, type: call, forbid: [y] }\n'))).toThrow(
       'rule a appears twice',
     );
